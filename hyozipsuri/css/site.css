@@ -557,11 +557,6 @@ body {
   color: #fff;
 }
 
-.blog-ico.wp {
-  background: var(--wood-dark);
-  color: #fff;
-}
-
 .filters {
   display: flex;
   gap: 8px;
