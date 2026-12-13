@@ -1,0 +1,378 @@
+<!DOCTYPE html>
+<html lang="ko">
+	<head>
+		<meta charset="utf-8">
+		<meta name="viewport" content="width=device-width, user-scalable=no, initial-scale=1.0">
+		<title>알테마 64 · 모바일 테스트</title>
+		<style>
+html, body, #canvas {
+	margin: 0;
+	padding: 0;
+	border: 0;
+}
+
+body {
+	color: white;
+	background-color: #101413;
+	overflow: hidden;
+	touch-action: none;
+}
+
+#canvas {
+	display: block;
+	/* Godot sets absolute top/left to zero when starting. */
+	position: fixed !important;
+	inset: 0 !important;
+	margin: auto !important;
+	max-width: 100%;
+	max-height: 100%;
+	box-shadow:0 0 0 1px #584a33,0 0 70px #000b;
+}
+
+#canvas:focus {
+	outline: none;
+}
+
+#status, #status-splash, #status-progress {
+	position: absolute;
+	left: 0;
+	right: 0;
+}
+
+#startup-detail { position:absolute; bottom:14%; margin:0; color:#f1dfc7; text-align:center; }
+
+#status, #status-splash {
+	top: 0;
+	bottom: 0;
+}
+
+#status {
+	pointer-events: none;
+	background-color: #242424;
+	display: flex;
+	flex-direction: column;
+	justify-content: center;
+	align-items: center;
+	visibility: hidden;
+}
+
+#status-splash {
+	max-height: 100%;
+	max-width: 100%;
+	margin: auto;
+}
+
+#status-splash.show-image--false {
+	display: none;
+}
+
+#status-splash.fullsize--true {
+	height: 100%;
+	width: 100%;
+	object-fit: contain;
+}
+
+#status-splash.use-filter--false {
+	image-rendering: pixelated;
+}
+
+#status-progress, #status-notice {
+	pointer-events: auto;
+	position: relative;
+	z-index: 1;
+	display: none;
+}
+
+#status-progress {
+	bottom: 10%;
+	width: 50%;
+	margin: 0 auto;
+}
+
+#status-notice {
+	background-color: #5b3943;
+	border-radius: 0.5rem;
+	border: 1px solid #9b3943;
+	color: #e0e0e0;
+	font-family: 'Noto Sans', 'Droid Sans', Arial, sans-serif;
+	line-height: 1.3;
+	margin: 0 2rem;
+	overflow: hidden;
+	padding: 1rem;
+	text-align: center;
+	z-index: 1;
+}
+		</style>
+		<link id="-gd-engine-icon" rel="icon" type="image/png" href="index.icon.png" />
+<link rel="apple-touch-icon" href="index.apple-touch-icon.png"/>
+
+	</head>
+	<body>
+		<canvas id="canvas">
+			Your browser does not support the canvas tag.
+		</canvas>
+
+		<noscript>
+			Your browser does not support JavaScript.
+		</noscript>
+
+		<div id="status">
+			<img id="status-splash" class="show-image--true fullsize--true use-filter--true" src="index.png" alt="">
+			<progress id="status-progress"></progress>
+			<div id="status-notice"></div>
+			<p id="startup-detail" role="status" aria-live="polite"></p>
+		</div>
+
+		<dialog id="character-name-dialog" style="width:min(88vw,340px);box-sizing:border-box;border:1px solid #957651;border-radius:10px;background:#202820;color:#f2dfb6;padding:18px;font:16px system-ui">
+			<form id="character-name-form">
+				<label for="character-name-input">캐릭터 이름</label>
+				<input id="character-name-input" type="text" maxlength="16" enterkeyhint="done" autocomplete="off" spellcheck="false" style="display:block;width:100%;box-sizing:border-box;font-size:18px;padding:8px;margin:8px 0;touch-action:auto">
+				<p id="character-name-error" role="status" style="min-height:1.4em;margin:8px 0"></p>
+				<button type="submit">캐릭터 만들기</button>
+				<button type="button" id="character-name-cancel">돌아가기</button>
+			</form>
+		</dialog>
+
+		<script>
+function phoneWidth() {
+	const w = window.innerWidth, h = window.innerHeight;
+	return w < h && (w <= 540 || matchMedia("(pointer: coarse)").matches)
+		? w : Math.min(w, Math.round(h * 9 / 20));
+}
+</script>
+<script src="index.js?v=64"></script>
+		<script>
+(() => {
+	const dialog = document.getElementById('character-name-dialog');
+	const form = document.getElementById('character-name-form');
+	const input = document.getElementById('character-name-input');
+	const feedback = document.getElementById('character-name-error');
+	let submitName;
+	let cancelName;
+	const cancel = () => { window.AltemaNameEntry.close(); cancelName?.(); };
+	window.AltemaNameEntry = {
+		open(submit, back) {
+			submitName = submit;
+			cancelName = back;
+			input.value = '';
+			feedback.textContent = '이름 칸을 눌러 입력하세요.';
+			if (!dialog.open) dialog.showModal();
+		},
+		error(message) { feedback.textContent = message; },
+		close() { if (dialog.open) dialog.close(); },
+	};
+	form.addEventListener('submit', event => {
+		event.preventDefault();
+		submitName?.(input.value);
+	});
+	for (const type of ['keydown','keyup','keypress']) {
+		form.addEventListener(type, event => {
+			if (event.isComposing && event.key === 'Enter') event.preventDefault();
+			event.stopPropagation();
+		});
+	}
+	document.getElementById('character-name-cancel').addEventListener('click', cancel);
+	dialog.addEventListener('cancel', event => { event.preventDefault(); cancel(); });
+})();
+const GODOT_CONFIG = {"args":[],"canvasResizePolicy":2,"emscriptenPoolSize":8,"ensureCrossOriginIsolationHeaders":true,"executable":"index","mainPack":"altema-chapters.pck","experimentalVK":true,"fileSizes":{"index.wasm":39514754,"altema-chapters.pck":32713984},"focusCanvas":true,"gdextensionLibs":[],"godotPoolSize":4};
+const GODOT_THREADS_ENABLED = false;
+window.AltemaGraphicsLow = new URLSearchParams(window.location.search).get('graphics') === 'low';
+
+
+(function () {
+	const statusOverlay = document.getElementById('status');
+	const statusProgress = document.getElementById('status-progress');
+	const statusNotice = document.getElementById('status-notice');
+	const startupDetail = document.getElementById('startup-detail');
+
+	let initializing = true;
+	let statusMode = '';
+
+	function setStatusMode(mode) {
+		if (statusMode === mode || !initializing) {
+			return;
+		}
+		if (mode === 'hidden') {
+			statusOverlay.style.visibility = 'hidden';
+			initializing = false;
+			return;
+		}
+		statusOverlay.style.visibility = 'visible';
+		statusProgress.style.display = mode === 'progress' ? 'block' : 'none';
+		statusNotice.style.display = mode === 'notice' ? 'block' : 'none';
+		statusMode = mode;
+	}
+
+	function setStatusNotice(text) {
+		while (statusNotice.lastChild) {
+			statusNotice.removeChild(statusNotice.lastChild);
+		}
+		const lines = text.split('\n');
+		lines.forEach((line) => {
+			statusNotice.appendChild(document.createTextNode(line));
+			statusNotice.appendChild(document.createElement('br'));
+		});
+	}
+
+	const canvas = document.getElementById('canvas');
+	let failed = false;
+	let firstFrame = false;
+	let timedOut = false;
+	let startupTimer;
+	let bootStage = 'download';
+	const descriptions = {
+		download: '게임 파일을 불러오는 중',
+		engine: '파일 수신 완료 · 엔진 시작 중',
+		storage: '저장 데이터 확인 중',
+		render: '타이틀 화면을 그리는 중',
+	};
+	window.AltemaBootStage = (stage) => {
+		if (failed || firstFrame || (bootStage === stage && startupTimer)) return;
+		bootStage = stage;
+		startupDetail.textContent = descriptions[stage];
+		resetStartupDeadline();
+	};
+	window.AltemaFirstFrame = () => {
+		if (firstFrame || (failed && !timedOut)) return;
+		firstFrame = true;
+		failed = false;
+		timedOut = false;
+		window.clearTimeout(startupTimer);
+		startupTimer = null;
+		delete window.AltemaGameLoopReady;
+		setStatusMode('hidden');
+	};
+
+	// Some browsers draw the game without delivering Godot's frame_post_draw bridge callback.
+	let gameLoopFrames = 0;
+	window.AltemaGameLoopReady = () => {
+		if (bootStage !== 'render') return;
+		if (++gameLoopFrames === 2) window.AltemaFirstFrame();
+	};
+
+	function showRecovery(code, message, error) {
+		if (failed) return;
+		failed = true;
+		timedOut = code.endsWith('-TIMEOUT');
+		window.clearTimeout(startupTimer);
+		if (error) console.error('[Altema ' + code + ']', error);
+		startupDetail.textContent = '';
+		setStatusNotice(message + '\n진단 코드 ' + code);
+		const retry = document.createElement('button');
+		retry.type = 'button';
+		retry.textContent = '다시 불러오기';
+		retry.style.margin = '12px 8px 0';
+		retry.addEventListener('click', () => {
+			if (code.startsWith('GPU-') || code.endsWith('-TIMEOUT')) {
+				const url = new URL(window.location.href);
+				url.searchParams.set('graphics', 'low');
+				url.searchParams.set('retry', Date.now().toString(36));
+				window.location.replace(url);
+			} else {
+				window.location.reload();
+			}
+		});
+		if (code.startsWith('GPU-') || code.endsWith('-TIMEOUT')) retry.textContent = window.AltemaGraphicsLow ? '저부하 모드 재시도' : '저부하 모드로 다시 열기';
+		statusNotice.appendChild(retry);
+		if (window.self !== window.top) {
+			const open = document.createElement('a');
+			open.href = new URL('./?graphics=low',location.href).href;
+			open.target = '_blank';
+			open.rel = 'noopener noreferrer';
+			open.textContent = '독립 탭에서 열기';
+			open.style.color = '#f8dca4';
+			statusNotice.appendChild(open);
+		}
+		statusOverlay.style.visibility = 'visible';
+		statusProgress.style.display = 'none';
+		statusNotice.style.display = 'block';
+	}
+
+	window.AltemaGraphicsAlert = (message) => {
+		if (!/webgl\s*2|opengl/i.test(message)) return false;
+		showRecovery('GPU-START', '이 브라우저에서 WebGL 2 화면을 시작하지 못했어요. 저부하 모드나 독립 탭에서 다시 열 수 있어요.', message);
+		return true;
+	};
+
+	canvas.addEventListener('webglcontextcreationerror', (event) => {
+		showRecovery('GPU-START', '게임 화면의 WebGL 2 연결을 만들지 못했어요. 새로 고치거나 독립 탭에서 다시 열어 주세요.', event.statusMessage);
+	});
+	canvas.addEventListener('webglcontextlost', (event) => {
+		event.preventDefault();
+		window.dispatchEvent(new Event('altema-gpu-lost'));
+		showRecovery('GPU-LOST', '실행 중에 그래픽 연결이 끊어졌어요. 다시 불러오면 마지막 자동 저장부터 이어할 수 있어요.');
+	});
+	function isRuntimeFailure(error) {
+		return typeof WebAssembly !== 'undefined' && error instanceof WebAssembly.RuntimeError;
+	}
+	window.addEventListener('error', (event) => {
+		if (isRuntimeFailure(event.error)) showRecovery('ENGINE-RUN', '게임 엔진이 실행 중에 중단됐어요.', event.error);
+	});
+	window.addEventListener('unhandledrejection', (event) => {
+		if (isRuntimeFailure(event.reason)) showRecovery('ENGINE-RUN', '게임 엔진이 실행 중에 중단됐어요.', event.reason);
+	});
+	if (typeof Engine === 'undefined') {
+		showRecovery('LOADER', '게임 실행 파일을 불러오지 못했어요.');
+		return;
+	}
+	// Let Godot open WebGL on the game canvas, without allocating a separate probe context.
+	const missing = Engine.getMissingFeatures({threads: GODOT_THREADS_ENABLED, probeWebGL: false});
+	if (missing.length > 0) {
+		showRecovery('WEB-ENV', '이 브라우저에서 게임 실행에 필요한 기능이 빠져 있어요.', missing);
+		return;
+	}
+	setStatusMode('progress');
+	const engine = new Engine(GODOT_CONFIG);
+	function resetStartupDeadline() {
+		window.clearTimeout(startupTimer);
+		if (firstFrame || failed) return;
+		startupTimer = window.setTimeout(() => {
+			const codes = { download: 'DOWNLOAD-TIMEOUT', engine: 'ENGINE-TIMEOUT', storage: 'SAVE-TIMEOUT', render: 'FRAME-TIMEOUT' };
+			showRecovery(codes[bootStage], descriptions[bootStage] + ' 응답이 멈췄어요. 다시 열기 버튼으로 재시도할 수 있어요.');
+		}, bootStage === 'download' ? 45000 : 24000);
+	}
+	function startWhenVisible() {
+		if (failed) return;
+		if (document.hidden || window.innerWidth < 32 || window.innerHeight < 32) {
+			window.requestAnimationFrame(startWhenVisible);
+			return;
+		}
+		window.AltemaBootStage('download');
+		engine.startGame({
+			canvas,
+			onExit(code) {
+				showRecovery(code === 0 ? 'ENGINE-EXIT' : 'ENGINE-RUN', '게임 실행이 종료됐어요. 다시 불러올 수 있어요.', code);
+			},
+			onPrintError(...details) {
+				console.error(...details);
+				if (!firstFrame && /SCRIPT ERROR|Could not load.*main/i.test(details.join(' '))) {
+					showRecovery('GAME-INIT', '게임 화면을 초기화하는 중 오류가 발생했어요.', details.join(' '));
+				}
+				if (/could not (?:create|initialize).*?(?:webgl|opengl)|webgl.*(?:unavailable|not supported)/i.test(details.join(' '))) {
+					showRecovery('GPU-START', '게임 화면의 WebGL 2 연결을 만들지 못했어요.');
+				}
+			},
+			onProgress(current, total) {
+				if (current > 0 && total > 0) {
+					statusProgress.value = current;
+					statusProgress.max = total;
+					if (current >= total && bootStage === 'download') window.AltemaBootStage('engine');
+					else if (bootStage === 'download') resetStartupDeadline();
+				} else {
+					statusProgress.removeAttribute('value');
+					statusProgress.removeAttribute('max');
+				}
+			},
+		}).then(() => {
+			window.AltemaBootStage('render');
+		}, (error) => {
+			showRecovery('ENGINE-START', '게임 데이터를 불러오거나 엔진을 시작하는 중에 오류가 발생했어요.', error);
+		});
+	}
+	startWhenVisible();
+}());
+
+		</script>
+	</body>
+</html>
+
