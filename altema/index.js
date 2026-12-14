@@ -169,7 +169,7 @@ const Preloader = /** @constructor */ function () { // eslint-disable-line no-un
 					headers: { "Content-Type": "application/wasm" },
 				});
 			})
-			: file === "altema-chapters.pck" ? Promise.all(["altema64.bin00","altema64.bin01","altema64.bin02","altema64.bin03"].map(async name => {
+			: file === "altema-chapters.pck" ? Promise.all(["altema65.bin00", "altema65.bin01", "altema65.bin02", "altema65.bin03", "altema65.bin04"].map(async name => {
 				const response = await fetch(name);
 				if (!response.ok) throw new Error(name+" "+response.status);
 				return response;
@@ -185,7 +185,7 @@ const Preloader = /** @constructor */ function () { // eslint-disable-line no-un
 					}
 					controller.close();
 				}
-			}), {headers:{"Content-Length":"32713984"}})) : fetch(file);
+			}), {headers:{"Content-Length":"32717040"}})) : fetch(file);
 		return responsePromise.then(function (response) {
 
 			if (!response.ok) {
